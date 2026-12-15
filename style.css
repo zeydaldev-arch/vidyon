@@ -114,3 +114,18 @@ button { cursor: pointer; }
   .modal { padding: 20px; }
 }
 @media (min-width: 761px) and (max-width: 900px) { .sidebar { width: 190px; flex-basis: 190px; } .main-content { width: calc(100% - 190px); } }
+
+
+/* VİDYON monochrome theme: remove blue and other accent hues. */
+:root {
+  color-scheme: dark;
+  --bg: #080808;
+  --panel: #111111;
+  --panel-2: #1b1b1b;
+  --line: rgba(255,255,255,.16);
+  --text: #f5f5f5;
+  --muted: #a5a5a5;
+  --blue: #ffffff;
+  --cyan: #d8d8d8;
+}
+html { filter: grayscale(1); }
