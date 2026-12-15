@@ -1,1 +1,126 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081326">
+  <meta name="description" content="VİDYON — Yeni nesil video keşif ve paylaşım platformu.">
+  <title>VİDYON — İzle. Keşfet. Paylaş.</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-button mobile-menu" id="menuToggle" aria-label="Menüyü aç">☰</button>
+    <a class="brand" href="#" aria-label="VİDYON ana sayfa">
+      <img src="assets/logo.svg" alt="VİDYON" class="brand-logo">
+    </a>
+    <form class="search" id="searchForm" role="search">
+      <input id="searchInput" type="search" placeholder="Video, kanal veya konu ara..." aria-label="Ara">
+      <button type="submit" aria-label="Ara">⌕</button>
+    </form>
+    <div class="top-actions">
+      <button class="upload-button" id="uploadOpen">＋ <span>Video yükle</span></button>
+      <button class="avatar" id="accountButton" aria-label="Hesabım">Z</button>
+    </div>
+  </header>
 
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <nav aria-label="Ana menü">
+        <button class="nav-item active" data-nav="home"><span>⌂</span> Ana sayfa</button>
+        <button class="nav-item" data-nav="trending"><span>↗</span> Keşfet</button>
+        <button class="nav-item" data-nav="subscriptions"><span>▣</span> Abonelikler</button>
+        <div class="nav-divider"></div>
+        <p class="side-heading">KÜTÜPHANE</p>
+        <button class="nav-item" data-nav="history"><span>◷</span> İzleme geçmişi</button>
+        <button class="nav-item" data-nav="liked"><span>♡</span> Beğendiklerim</button>
+        <div class="nav-divider"></div>
+        <p class="side-heading">VİDYON</p>
+        <div class="sidebar-note">Yeni nesil video deneyimi burada başlıyor.</div>
+      </nav>
+      <div class="sidebar-footer">© 2026 VİDYON<br><span>ZEYDRION FORGE ENTERTAINMENT</span></div>
+    </aside>
+
+    <main class="main-content">
+      <section class="welcome-row">
+        <div>
+          <p class="eyebrow">YENİ NESİL VİDEO PLATFORMU</p>
+          <h1 id="pageTitle">Keşfetmeye başla.</h1>
+          <p class="welcome-subtitle">İlham veren videolar, yeni fikirler ve keşfedilecek hikâyeler.</p>
+        </div>
+        <div class="welcome-mark" aria-hidden="true">▶</div>
+      </section>
+
+      <div class="category-row" id="categoryRow" aria-label="Video kategorileri">
+        <button class="category-chip selected" data-category="Tümü">Tümü</button>
+        <button class="category-chip" data-category="Teknoloji">Teknoloji</button>
+        <button class="category-chip" data-category="Oyun">Oyun</button>
+        <button class="category-chip" data-category="Bilim">Bilim</button>
+        <button class="category-chip" data-category="Eğitim">Eğitim</button>
+        <button class="category-chip" data-category="Müzik">Müzik</button>
+        <button class="category-chip" data-category="Tasarım">Tasarım</button>
+      </div>
+
+      <section class="video-grid" id="videoGrid" aria-live="polite"></section>
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-icon">⌕</div>
+        <h2>Burada henüz video yok</h2>
+        <p>Aramanı değiştirebilir veya başka bir kategori seçebilirsin.</p>
+        <button class="secondary-button" id="resetFilters">Tüm videoları göster</button>
+      </div>
+      <footer class="page-footer">VİDYON · Build the Future. Forge the Impossible.</footer>
+    </main>
+  </div>
+
+  <dialog class="modal video-modal" id="videoModal">
+    <button class="modal-close" data-close="videoModal" aria-label="Kapat">×</button>
+    <div class="player-frame" id="playerFrame">
+      <div class="player-placeholder"><span>▶</span><p>Video önizlemesi</p></div>
+    </div>
+    <div class="video-detail">
+      <div>
+        <p class="eyebrow" id="playerCategory">VİDYON</p>
+        <h2 id="playerTitle">Video başlığı</h2>
+        <p class="muted" id="playerMeta"></p>
+      </div>
+      <button class="like-button" id="playerLike">♡ Beğen</button>
+    </div>
+    <div class="creator-line"><div class="creator-avatar" id="playerCreatorAvatar">V</div><div><strong id="playerCreator"></strong><small>Kanal</small></div></div>
+    <section class="comments">
+      <h3>Yorumlar</h3>
+      <form id="commentForm" class="comment-form"><input id="commentInput" maxlength="300" placeholder="Yorumunu yaz..." required><button type="submit">Gönder</button></form>
+      <div id="commentList" class="comment-list"></div>
+    </section>
+  </dialog>
+
+  <dialog class="modal upload-modal" id="uploadModal">
+    <button class="modal-close" data-close="uploadModal" aria-label="Kapat">×</button>
+    <p class="eyebrow">İÇERİK ÜRETİCİLERİ İÇİN</p>
+    <h2>Video ekle</h2>
+    <p class="muted">Bu ilk sürümde seçtiğin video yalnızca bu tarayıcı oturumunda önizlenir; sunucuya yüklenmez.</p>
+    <form id="uploadForm" class="upload-form">
+      <label>Video başlığı<input id="uploadTitle" maxlength="90" placeholder="Videona bir başlık ver" required></label>
+      <label>Kanal adı<input id="uploadCreator" maxlength="40" placeholder="Kanal adın" required></label>
+      <label>Kategori<select id="uploadCategory"><option>Teknoloji</option><option>Oyun</option><option>Bilim</option><option>Eğitim</option><option>Müzik</option><option>Tasarım</option><option>Diğer</option></select></label>
+      <label class="file-picker">Video dosyası<input id="uploadFile" type="file" accept="video/*" required><span id="fileName">Video dosyası seç</span></label>
+      <button class="primary-button" type="submit">Önizlemeye ekle</button>
+    </form>
+  </dialog>
+
+  <dialog class="modal account-modal" id="accountModal">
+    <button class="modal-close" data-close="accountModal" aria-label="Kapat">×</button>
+    <p class="eyebrow">VİDYON HESABI</p>
+    <h2>Hoş geldin</h2>
+    <p class="muted">Bu demo sürümünde adın yalnızca bu tarayıcıda saklanır. Gerçek hesap sistemi henüz bağlı değildir.</p>
+    <form id="accountForm" class="upload-form">
+      <label>Görünen ad<input id="displayName" maxlength="40" placeholder="Adını yaz" required></label>
+      <button class="primary-button" type="submit">Kaydet</button>
+    </form>
+    <button class="text-button" id="logoutButton">Yerel profili temizle</button>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
