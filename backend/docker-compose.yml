@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: vidyon
+      POSTGRES_USER: vidyon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vidyon_dev_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vidyon -d vidyon"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://vidyon:${POSTGRES_PASSWORD:-vidyon_dev_password}@db:5432/vidyon
+      UPLOAD_DIR: /app/uploads
+      MEDIA_DIR: /app/media
+    ports:
+      - "8000:8000"
+    volumes:
+      - video_uploads:/app/uploads
+      - video_media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  video_uploads:
+  video_media:
