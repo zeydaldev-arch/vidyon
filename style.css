@@ -250,3 +250,17 @@ html[data-theme="light"] .comment-form input, html[data-theme="light"] .upload-f
 html[data-theme="light"] .comment-form button { color:#fff; background:#222; }
 html[data-theme="light"] .toast { color:#fff; border-color:#333; background:#222; }
 html[data-theme="light"] .theme-toggle { color:#111; background:#f2f2f2; }
+
+
+/* Settings panel */
+.settings-modal { width:min(760px,calc(100% - 28px)); }
+.settings-list { display:grid; gap:8px; margin-top:22px; }
+.settings-section { padding:16px 0; border-top:1px solid var(--line); }
+.settings-section h3 { margin:0 0 12px; font-size:15px; }
+.setting-row { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:9px 0; color:var(--text); }
+.setting-row span { display:grid; gap:4px; }
+.setting-row small, .settings-note { color:var(--muted); font-size:12px; line-height:1.6; }
+.setting-row select { min-width:145px; padding:9px 12px; border:1px solid #555; border-radius:8px; color:var(--text); background:var(--panel-2); }
+.setting-row input[type="checkbox"] { width:19px; height:19px; accent-color:#777; }
+.settings-note { margin:8px 0 14px; }
+html[data-theme="light"] .setting-row select { color:#111; background:#f5f5f5; border-color:#ccc; }
