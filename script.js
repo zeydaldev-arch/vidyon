@@ -1,256 +1,38 @@
-const demoVideos = [
-  { id: 1, title: "Yapay zekâ geleceği nasıl şekillendiriyor?", creator: "ZEYDRION LAB", category: "Teknoloji", views: "12,4 B görüntüleme", age: "2 gün önce", duration: "12:48", symbol: "✧", comments: ["Gelecek gerçekten heyecan verici!"] },
-  { id: 2, title: "Oyun dünyasında yeni nesil grafik teknolojileri", creator: "PIXEL ARENA", category: "Oyun", views: "8,1 B görüntüleme", age: "5 gün önce", duration: "18:22", symbol: "🎮", comments: [] },
-  { id: 3, title: "Uzayın derinliklerine yolculuk", creator: "BİLİM ROTASI", category: "Bilim", views: "24 B görüntüleme", age: "1 hafta önce", duration: "09:36", symbol: "✦", comments: ["Harika anlatım."] },
-  { id: 4, title: "Sıfırdan yazılıma: İlk web sayfanı oluştur", creator: "KOD ATÖLYESİ", category: "Eğitim", views: "5,7 B görüntüleme", age: "3 gün önce", duration: "21:05", symbol: "</>", comments: [] },
-  { id: 5, title: "Dijital çağda yaratıcı tasarımın gücü", creator: "DESIGN NORTH", category: "Tasarım", views: "3,2 B görüntüleme", age: "6 gün önce", duration: "14:10", symbol: "◈", comments: [] },
-  { id: 6, title: "Yeni sesler, yeni dünyalar", creator: "FREKANS", category: "Müzik", views: "16 B görüntüleme", age: "1 gün önce", duration: "04:52", symbol: "♫", comments: [] }
-];
-
-let videos = demoVideos.slice();
-let selectedCategory = "Tümü";
-let activeVideo = null;
-let localVideoUrl = null;
-let toastTimer = null;
-const liked = new Set(JSON.parse(localStorage.getItem("vidyon-liked") || "[]"));
-const history = new Set(JSON.parse(localStorage.getItem("vidyon-history") || "[]"));
-
-const $ = (id) => document.getElementById(id);
-const grid = $("videoGrid");
-
-function showToast(message) {
-  const toast = $("toast");
-  toast.textContent = message;
-  toast.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
-}
-
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
-}
-
-function renderVideos() {
-  const query = $("searchInput").value.trim().toLocaleLowerCase("tr");
-  let list = videos.filter((video) => {
-    const categoryMatch = selectedCategory === "Tümü" || video.category === selectedCategory;
-    const queryMatch = (video.title + " " + video.creator + " " + video.category).toLocaleLowerCase("tr").includes(query);
-    return categoryMatch && queryMatch;
-  });
-  const nav = document.querySelector(".nav-item.active")?.dataset.nav || "home";
-  if (nav === "liked") list = list.filter((video) => liked.has(video.id));
-  if (nav === "history") list = list.filter((video) => history.has(video.id));
-  if (nav === "subscriptions") list = list.filter((video) => video.creator === "ZEYDRION LAB");
-  if (nav === "trending") list = list.slice().reverse();
-
-  grid.innerHTML = list.map((video) => {
-    const avatar = escapeHtml(video.creator.slice(0, 1).toLocaleUpperCase("tr"));
-    return '<article class="video-card" data-video-id="' + video.id + '" tabindex="0" role="button" aria-label="' + escapeHtml(video.title) + '">' +
-      '<div class="thumbnail"><span class="thumb-symbol">' + escapeHtml(video.symbol || "▶") + '</span><span class="duration">' + escapeHtml(video.duration || "00:00") + '</span></div>' +
-      '<div class="card-info"><div class="card-avatar">' + avatar + '</div><div class="card-copy"><h3>' + escapeHtml(video.title) + '</h3><p>' + escapeHtml(video.creator) + '</p><p class="card-meta">' + escapeHtml(video.views || "Yeni video") + ' · ' + escapeHtml(video.age || "Şimdi") + '</p></div></div></article>';
-  }).join("");
-  $("emptyState").classList.toggle("hidden", list.length > 0);
-}
-
-function openVideo(id) {
-  activeVideo = videos.find((video) => video.id === Number(id));
-  if (!activeVideo) return;
-  history.add(activeVideo.id);
-  localStorage.setItem("vidyon-history", JSON.stringify(Array.from(history)));
-  $("playerCategory").textContent = activeVideo.category;
-  $("playerTitle").textContent = activeVideo.title;
-  $("playerMeta").textContent = (activeVideo.views || "Yeni video") + " · " + (activeVideo.age || "Şimdi");
-  $("playerCreator").textContent = activeVideo.creator;
-  $("playerCreatorAvatar").textContent = activeVideo.creator.slice(0, 1).toLocaleUpperCase("tr");
-  $("playerLike").textContent = liked.has(activeVideo.id) ? "♥ Beğenildi" : "♡ Beğen";
-  $("playerLike").classList.toggle("liked", liked.has(activeVideo.id));
-  const frame = $("playerFrame");
-  frame.innerHTML = '<div class="player-placeholder"><span>▶</span><p>Bu örnek içerik için gerçek video akışı henüz bağlı değil.</p></div>';
-  if (activeVideo.objectUrl) {
-    frame.innerHTML = "";
-    const player = document.createElement("video");
-    player.src = activeVideo.objectUrl;
-    player.controls = true;
-    player.autoplay = true;
-    frame.appendChild(player);
-  }
-  renderComments();
-  $("videoModal").showModal();
-}
-
-function renderComments() {
-  const comments = activeVideo?.comments || [];
-  $("commentList").innerHTML = comments.length ? comments.map((comment) => '<div class="comment-item">' + escapeHtml(comment) + '</div>').join("") : '<p class="muted">Henüz yorum yok. İlk yorumu sen yaz.</p>';
-}
-
-document.addEventListener("click", (event) => {
-  const card = event.target.closest("[data-video-id]");
-  if (card) openVideo(card.dataset.videoId);
-  const close = event.target.closest("[data-close]");
-  if (close) $(close.dataset.close).close();
-  const category = event.target.closest("[data-category]");
-  if (category) {
-    selectedCategory = category.dataset.category;
-    document.querySelectorAll(".category-chip").forEach((chip) => chip.classList.toggle("selected", chip === category));
-    document.querySelectorAll(".nav-item").forEach((item) => item.classList.remove("active"));
-    document.querySelector('[data-nav="home"]').classList.add("active");
-    renderVideos();
-  }
-  const nav = event.target.closest("[data-nav]");
-  if (nav) {
-    document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item === nav));
-    $("pageTitle").textContent = ({ home: "Keşfetmeye başla.", trending: "Öne çıkanlar.", subscriptions: "Kanalların.", history: "İzleme geçmişin.", liked: "Beğendiğin videolar." })[nav.dataset.nav];
-    renderVideos();
-    if (window.innerWidth <= 760) $("sidebar").classList.remove("open");
-  }
-});
-
-grid.addEventListener("keydown", (event) => {
-  if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-video-id]")) {
-    event.preventDefault();
-    openVideo(event.target.dataset.videoId);
-  }
-});
-
-$("searchForm").addEventListener("submit", (event) => { event.preventDefault(); renderVideos(); });
-$("searchInput").addEventListener("input", renderVideos);
-$("resetFilters").addEventListener("click", () => {
-  $("searchInput").value = "";
-  selectedCategory = "Tümü";
-  document.querySelectorAll(".category-chip").forEach((chip) => chip.classList.toggle("selected", chip.dataset.category === "Tümü"));
-  document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.nav === "home"));
-  renderVideos();
-});
-$("playerLike").addEventListener("click", () => {
-  if (!activeVideo) return;
-  if (liked.has(activeVideo.id)) liked.delete(activeVideo.id); else liked.add(activeVideo.id);
-  localStorage.setItem("vidyon-liked", JSON.stringify(Array.from(liked)));
-  $("playerLike").textContent = liked.has(activeVideo.id) ? "♥ Beğenildi" : "♡ Beğen";
-  $("playerLike").classList.toggle("liked", liked.has(activeVideo.id));
-  renderVideos();
-});
-$("commentForm").addEventListener("submit", (event) => {
-  event.preventDefault();
-  if (!activeVideo) return;
-  const value = $("commentInput").value.trim();
-  if (!value) return;
-  activeVideo.comments.push(value);
-  $("commentInput").value = "";
-  renderComments();
-});
-$("uploadOpen").addEventListener("click", () => $("uploadModal").showModal());
-$("uploadFile").addEventListener("change", () => {
-  const file = $("uploadFile").files[0];
-  $("fileName").textContent = file ? file.name : "Video dosyası seç";
-});
-$("uploadForm").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const file = $("uploadFile").files[0];
-  if (!file) return;
-  if (localVideoUrl) URL.revokeObjectURL(localVideoUrl);
-  localVideoUrl = URL.createObjectURL(file);
-  const video = {
-    id: Date.now(),
-    title: $("uploadTitle").value.trim(),
-    creator: $("uploadCreator").value.trim(),
-    category: $("uploadCategory").value,
-    views: "Yerel önizleme",
-    age: "Şimdi",
-    duration: "Yüklenen",
-    symbol: "▶",
-    comments: [],
-    objectUrl: localVideoUrl
-  };
-  videos.unshift(video);
-  $("uploadForm").reset();
-  $("fileName").textContent = "Video dosyası seç";
-  $("uploadModal").close();
-  selectedCategory = "Tümü";
-  document.querySelectorAll(".category-chip").forEach((chip) => chip.classList.toggle("selected", chip.dataset.category === "Tümü"));
-  document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.nav === "home"));
-  renderVideos();
-  showToast("Video bu tarayıcıda önizlemeye eklendi.");
-});
-$("accountButton").addEventListener("click", () => {
-  $("displayName").value = localStorage.getItem("vidyon-name") || "";
-  $("accountModal").showModal();
-});
-$("accountForm").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const name = $("displayName").value.trim();
-  if (!name) return;
-  localStorage.setItem("vidyon-name", name);
-  $("accountButton").textContent = name.slice(0, 1).toLocaleUpperCase("tr");
-  $("accountModal").close();
-  showToast("Profil adı bu tarayıcıya kaydedildi.");
-});
-$("logoutButton").addEventListener("click", () => {
-  localStorage.removeItem("vidyon-name");
-  $("accountButton").textContent = "Z";
-  $("displayName").value = "";
-  $("accountModal").close();
-  showToast("Yerel profil temizlendi.");
-});
-$("menuToggle").addEventListener("click", () => $("sidebar").classList.toggle("open"));
-$("videoModal").addEventListener("click", (event) => {
-  if (event.target === $("videoModal")) $("videoModal").close();
-});
-$("uploadModal").addEventListener("click", (event) => {
-  if (event.target === $("uploadModal")) $("uploadModal").close();
-});
-$("accountModal").addEventListener("click", (event) => {
-  if (event.target === $("accountModal")) $("accountModal").close();
-});
-
-const savedName = localStorage.getItem("vidyon-name");
-if (savedName) $("accountButton").textContent = savedName.slice(0, 1).toLocaleUpperCase("tr");
-renderVideos();
-
-
-// Monochrome theme switch (dark by default, preference saved locally).
-const themeToggle = $("themeToggle");
-const savedTheme = localStorage.getItem("vidyon-theme") || "dark";
-document.documentElement.dataset.theme = savedTheme;
-themeToggle.textContent = savedTheme === "light" ? "☾" : "☼";
-themeToggle.setAttribute("aria-label", savedTheme === "light" ? "Koyu temaya geç" : "Açık temaya geç");
-themeToggle.addEventListener("click", () => {
-  const nextTheme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-  document.documentElement.dataset.theme = nextTheme;
-  localStorage.setItem("vidyon-theme", nextTheme);
-  themeToggle.textContent = nextTheme === "light" ? "☾" : "☼";
-  themeToggle.setAttribute("aria-label", nextTheme === "light" ? "Koyu temaya geç" : "Açık temaya geç");
-});
-
-
-// Settings: persist supported local preferences in this browser.
-const settingsOpen = $("settingsOpen");
-settingsOpen.addEventListener("click", () => {
-  $("settingsTheme").value = document.documentElement.dataset.theme || "dark";
-  $("autoplaySetting").checked = localStorage.getItem("vidyon-autoplay") === "true";
-  $("notificationsSetting").checked = localStorage.getItem("vidyon-notifications") === "true";
-  $("languageSetting").value = localStorage.getItem("vidyon-language") || "tr";
-  $("settingsModal").showModal();
-  if (window.innerWidth <= 760) $("sidebar").classList.remove("open");
-});
-$("settingsTheme").addEventListener("change", (event) => {
-  const nextTheme = event.target.value;
-  document.documentElement.dataset.theme = nextTheme;
-  localStorage.setItem("vidyon-theme", nextTheme);
-  themeToggle.textContent = nextTheme === "light" ? "☾" : "☼";
-  themeToggle.setAttribute("aria-label", nextTheme === "light" ? "Koyu temaya geç" : "Açık temaya geç");
-});
-$("autoplaySetting").addEventListener("change", (event) => localStorage.setItem("vidyon-autoplay", String(event.target.checked)));
-$("notificationsSetting").addEventListener("change", (event) => localStorage.setItem("vidyon-notifications", String(event.target.checked)));
-$("languageSetting").addEventListener("change", (event) => {
-  localStorage.setItem("vidyon-language", event.target.value);
-  showToast(event.target.value === "tr" ? "Dil tercihi Türkçe olarak kaydedildi." : "English preference saved. Translation will be added in a future update.");
-});
-$("clearHistorySetting").addEventListener("click", () => {
-  history.clear();
-  localStorage.removeItem("vidyon-history");
-  renderVideos();
-  showToast("İzleme geçmişi bu tarayıcıdan temizlendi.");
-});
-$("settingsModal").addEventListener("click", (event) => {
-  if (event.target === $("settingsModal")) $("settingsModal").close();
-});
+const $=id=>document.getElementById(id);
+const videos=[
+{id:1,title:"Yapay zekâ geleceği nasıl şekillendiriyor?",creator:"ZEYDRION LAB",category:"Teknoloji",views:"12,4 B görüntüleme",age:"2 gün önce",duration:"12:48",symbol:"✧"},
+{id:2,title:"Oyun dünyasında yeni nesil grafik teknolojileri",creator:"PIXEL ARENA",category:"Oyun",views:"8,1 B görüntüleme",age:"5 gün önce",duration:"18:22",symbol:"▣"},
+{id:3,title:"Uzayın derinliklerine yolculuk",creator:"BİLİM ROTASI",category:"Bilim",views:"24 B görüntüleme",age:"1 hafta önce",duration:"09:36",symbol:"✦"},
+{id:4,title:"Sıfırdan yazılıma: İlk web sayfanı oluştur",creator:"KOD ATÖLYESİ",category:"Eğitim",views:"5,7 B görüntüleme",age:"3 gün önce",duration:"21:05",symbol:"</>"},
+{id:5,title:"Dijital çağda yaratıcı tasarımın gücü",creator:"DESIGN NORTH",category:"Tasarım",views:"3,2 B görüntüleme",age:"6 gün önce",duration:"14:10",symbol:"◈"},
+{id:6,title:"Yeni sesler, yeni dünyalar",creator:"FREKANS",category:"Müzik",views:"16 B görüntüleme",age:"1 gün önce",duration:"04:52",symbol:"♫"},
+{id:7,title:"Bilgisayarını daha verimli kullan",creator:"KOD ATÖLYESİ",category:"Eğitim",views:"9,2 B görüntüleme",age:"4 gün önce",duration:"08:42",symbol:"⌘"},
+{id:8,title:"Teknolojide yarının fikirleri",creator:"ZEYDRION LAB",category:"Teknoloji",views:"18 B görüntüleme",age:"1 hafta önce",duration:"15:20",symbol:"⌁"},
+{id:9,title:"Bağımsız oyun geliştirmeye giriş",creator:"PIXEL ARENA",category:"Oyun",views:"6,5 B görüntüleme",age:"2 hafta önce",duration:"11:03",symbol:"◉"}];
+let active=null,category="Tümü",localUrl=null;
+const setFrom=k=>new Set(JSON.parse(localStorage.getItem(k)||"[]"));
+const liked=setFrom("vidyon-liked"),watched=setFrom("vidyon-history"),subs=setFrom("vidyon-subs");
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(window.vtimer);window.vtimer=setTimeout(()=>$("toast").classList.remove("show"),2200)}
+function currentNav(){return document.querySelector(".nav.active")?.dataset.nav||"home"}
+function render(){const q=$("searchInput").value.trim().toLocaleLowerCase("tr");let list=videos.filter(v=>(category==="Tümü"||v.category===category)&&(v.title+" "+v.creator+" "+v.category).toLocaleLowerCase("tr").includes(q));if(currentNav()==="liked")list=list.filter(v=>liked.has(v.id));if(currentNav()==="history")list=list.filter(v=>watched.has(v.id));if(currentNav()==="subscriptions")list=list.filter(v=>subs.has(v.creator));if(currentNav()==="trending")list=list.slice().reverse();$("videoGrid").innerHTML=list.map(v=>'<article class="video-card" data-id="'+v.id+'" tabindex="0"><div class="thumb"><span class="thumb-symbol">'+safe(v.symbol)+'</span><span class="duration">'+safe(v.duration)+'</span></div><div class="card-info"><div class="card-avatar">'+safe(v.creator[0])+'</div><div class="card-copy"><h3>'+safe(v.title)+'</h3><p>'+safe(v.creator)+'</p><p>'+safe(v.views)+' · '+safe(v.age)+'</p></div></div></article>').join("");$("emptyState").classList.toggle("hidden",list.length>0);$("resultCount").textContent=list.length+" video"}
+function changeNav(n){document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===n));$("pageTitle").textContent=({home:"Önerilen videolar",trending:"Keşfet",subscriptions:"Aboneliklerin",history:"İzleme geçmişi",liked:"Beğendiğin videolar"})[n]||"Önerilen videolar";category="Tümü";document.querySelectorAll(".chip").forEach(b=>b.classList.toggle("selected",b.dataset.category==="Tümü"));render()}
+function comments(){const c=active?.comments||[];$("commentList").innerHTML=c.length?c.map(x=>'<p class="muted">'+safe(x)+'</p>').join(""):'<p class="muted">Henüz yorum yok.</p>'}
+function openVideo(id){active=videos.find(v=>v.id===Number(id));if(!active)return;watched.add(active.id);localStorage.setItem("vidyon-history",JSON.stringify([...watched]));$("playerTitle").textContent=active.title;$("playerMeta").textContent=active.views+" · "+active.age;$("playerCreator").textContent=active.creator;$("playerCreatorAvatar").textContent=active.creator[0];$("playerLike").textContent=liked.has(active.id)?"♥ Beğenildi":"♡ Beğen";$("subscribeButton").textContent=subs.has(active.creator)?"Abone olundu":"Abone ol";$("playerFrame").innerHTML="▶";if(active.url){const v=document.createElement("video");v.src=active.url;v.controls=true;v.autoplay=true;$("playerFrame").innerHTML="";$("playerFrame").appendChild(v)}comments();$("videoModal").showModal()}
+document.addEventListener("click",e=>{const card=e.target.closest("[data-id]");if(card){openVideo(card.dataset.id);return}const close=e.target.closest("[data-close]");if(close){$(close.dataset.close).close();return}const n=e.target.closest("[data-nav]");if(n){changeNav(n.dataset.nav);if(innerWidth<761)$("sidebar").classList.remove("open");return}const c=e.target.closest("[data-category]");if(c){category=c.dataset.category;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("selected",x===c));changeNav("home");category=c.dataset.category;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("selected",x.dataset.category===category));render()}});
+$("videoGrid").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-id]")){e.preventDefault();openVideo(e.target.dataset.id)}});
+$("homeLogo").onclick=e=>{e.preventDefault();$("searchInput").value="";changeNav("home")};$("searchForm").onsubmit=e=>{e.preventDefault();changeNav("home");render()};$("searchInput").oninput=()=>{if(currentNav()!=="home")changeNav("home");render()};$("menuToggle").onclick=()=>$("sidebar").classList.toggle("open");
+function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem("vidyon-theme",t);$("themeToggle").textContent=t==="light"?"☾":"☼";$("settingsTheme").value=t}
+$("themeToggle").onclick=()=>setTheme(document.documentElement.dataset.theme==="light"?"dark":"light");
+$("playerLike").onclick=()=>{if(!active)return;liked.has(active.id)?liked.delete(active.id):liked.add(active.id);localStorage.setItem("vidyon-liked",JSON.stringify([...liked]));$("playerLike").textContent=liked.has(active.id)?"♥ Beğenildi":"♡ Beğen";render()};
+$("subscribeButton").onclick=()=>{if(!active)return;subs.has(active.creator)?subs.delete(active.creator):subs.add(active.creator);localStorage.setItem("vidyon-subs",JSON.stringify([...subs]));$("subscribeButton").textContent=subs.has(active.creator)?"Abone olundu":"Abone ol";toast("Abonelik tercihin güncellendi.")};
+$("commentForm").onsubmit=e=>{e.preventDefault();const x=$("commentInput").value.trim();if(!x||!active)return;(active.comments||(active.comments=[])).push(x);$("commentInput").value="";comments()};
+$("uploadOpen").onclick=()=>$("uploadModal").showModal();
+$("uploadForm").onsubmit=e=>{e.preventDefault();const f=$("uploadFile").files[0];if(!f)return;if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(f);videos.unshift({id:Date.now(),title:$("uploadTitle").value.trim(),creator:$("uploadCreator").value.trim(),category:$("uploadCategory").value,views:"Yerel önizleme",age:"Şimdi",duration:"Yeni",symbol:"▶",url:localUrl,comments:[]});$("uploadForm").reset();$("uploadModal").close();changeNav("home");toast("Video tarayıcı önizlemesine eklendi.")};
+$("accountButton").onclick=()=>{$("displayName").value=localStorage.getItem("vidyon-name")||"";$("accountModal").showModal()};
+$("accountForm").onsubmit=e=>{e.preventDefault();const n=$("displayName").value.trim();if(!n)return;localStorage.setItem("vidyon-name",n);$("accountButton").textContent=n[0].toLocaleUpperCase("tr");$("accountModal").close();toast("Profil adı kaydedildi.")};
+$("logoutButton").onclick=()=>{localStorage.removeItem("vidyon-name");$("accountButton").textContent="Z";$("accountModal").close();toast("Yerel profil temizlendi.")};
+$("settingsOpen").onclick=()=>{$("settingsTheme").value=document.documentElement.dataset.theme;$("autoplaySetting").checked=localStorage.getItem("vidyon-autoplay")==="true";$("notificationsSetting").checked=localStorage.getItem("vidyon-notifications")==="true";$("languageSetting").value=localStorage.getItem("vidyon-language")||"tr";$("settingsModal").showModal();if(innerWidth<761)$("sidebar").classList.remove("open")};
+$("settingsTheme").onchange=e=>setTheme(e.target.value);$("autoplaySetting").onchange=e=>localStorage.setItem("vidyon-autoplay",e.target.checked);$("notificationsSetting").onchange=e=>localStorage.setItem("vidyon-notifications",e.target.checked);$("languageSetting").onchange=e=>{localStorage.setItem("vidyon-language",e.target.value);toast("Dil tercihi kaydedildi; çeviri henüz etkin değil.")};$("clearHistorySetting").onclick=()=>{watched.clear();localStorage.removeItem("vidyon-history");render();toast("İzleme geçmişi temizlendi.")};
+["videoModal","uploadModal","accountModal","settingsModal"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target===$(id))$(id).close()}));
+const saved=localStorage.getItem("vidyon-name");if(saved)$("accountButton").textContent=saved[0].toLocaleUpperCase("tr");setTheme(localStorage.getItem("vidyon-theme")||"dark");render();
