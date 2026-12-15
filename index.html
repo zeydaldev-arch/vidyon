@@ -38,6 +38,8 @@
         <button class="nav-item" data-nav="history"><span>◷</span> İzleme geçmişi</button>
         <button class="nav-item" data-nav="liked"><span>♡</span> Beğendiklerim</button>
         <div class="nav-divider"></div>
+        <button class="nav-item" id="settingsOpen"><span>⚙</span> Ayarlar</button>
+        <div class="nav-divider"></div>
         <p class="side-heading">VİDYON</p>
         <div class="sidebar-note">Yeni nesil video deneyimi burada başlıyor.</div>
       </nav>
@@ -120,6 +122,44 @@
       <button class="primary-button" type="submit">Kaydet</button>
     </form>
     <button class="text-button" id="logoutButton">Yerel profili temizle</button>
+  </dialog>
+
+  <dialog class="modal settings-modal" id="settingsModal">
+    <button class="modal-close" data-close="settingsModal" aria-label="Kapat">×</button>
+    <p class="eyebrow">VİDYON TERCİHLERİ</p>
+    <h2>Ayarlar</h2>
+    <p class="muted">VİDYON deneyimini kendi tercihlerine göre düzenle.</p>
+    <div class="settings-list">
+      <section class="settings-section">
+        <h3>Görünüm</h3>
+        <label class="setting-row"><span><strong>Tema</strong><small>Siyah veya beyaz görünüm seç.</small></span>
+          <select id="settingsTheme"><option value="dark">Koyu tema</option><option value="light">Açık tema</option></select>
+        </label>
+      </section>
+      <section class="settings-section">
+        <h3>Oynatma</h3>
+        <label class="setting-row"><span><strong>Otomatik oynatma</strong><small>Sonraki videoları otomatik başlatma tercihi.</small></span><input id="autoplaySetting" type="checkbox"></label>
+      </section>
+      <section class="settings-section">
+        <h3>Bildirimler</h3>
+        <label class="setting-row"><span><strong>Bildirimleri etkinleştir</strong><small>Tarayıcı bildirim tercihini kaydet.</small></span><input id="notificationsSetting" type="checkbox"></label>
+      </section>
+      <section class="settings-section">
+        <h3>Dil</h3>
+        <label class="setting-row"><span><strong>Arayüz dili</strong><small>Tercih ettiğin dili seç.</small></span>
+          <select id="languageSetting"><option value="tr">Türkçe</option><option value="en">English</option></select>
+        </label>
+      </section>
+      <section class="settings-section">
+        <h3>Gizlilik ve hesap</h3>
+        <p class="settings-note">Bu sürümde profil, beğeni ve izleme geçmişi bu tarayıcıda saklanır. Sunucu tabanlı gizlilik ve hesap yönetimi henüz etkin değildir.</p>
+        <button class="secondary-button" id="clearHistorySetting" type="button">İzleme geçmişini temizle</button>
+      </section>
+      <section class="settings-section">
+        <h3>Hakkında</h3>
+        <p class="settings-note">VİDYON · ZEYDRION FORGE ENTERTAINMENT<br>Build the Future. Forge the Impossible.</p>
+      </section>
+    </div>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
