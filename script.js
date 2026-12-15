@@ -220,3 +220,37 @@ themeToggle.addEventListener("click", () => {
   themeToggle.textContent = nextTheme === "light" ? "☾" : "☼";
   themeToggle.setAttribute("aria-label", nextTheme === "light" ? "Koyu temaya geç" : "Açık temaya geç");
 });
+
+
+// Settings: persist supported local preferences in this browser.
+const settingsOpen = $("settingsOpen");
+settingsOpen.addEventListener("click", () => {
+  $("settingsTheme").value = document.documentElement.dataset.theme || "dark";
+  $("autoplaySetting").checked = localStorage.getItem("vidyon-autoplay") === "true";
+  $("notificationsSetting").checked = localStorage.getItem("vidyon-notifications") === "true";
+  $("languageSetting").value = localStorage.getItem("vidyon-language") || "tr";
+  $("settingsModal").showModal();
+  if (window.innerWidth <= 760) $("sidebar").classList.remove("open");
+});
+$("settingsTheme").addEventListener("change", (event) => {
+  const nextTheme = event.target.value;
+  document.documentElement.dataset.theme = nextTheme;
+  localStorage.setItem("vidyon-theme", nextTheme);
+  themeToggle.textContent = nextTheme === "light" ? "☾" : "☼";
+  themeToggle.setAttribute("aria-label", nextTheme === "light" ? "Koyu temaya geç" : "Açık temaya geç");
+});
+$("autoplaySetting").addEventListener("change", (event) => localStorage.setItem("vidyon-autoplay", String(event.target.checked)));
+$("notificationsSetting").addEventListener("change", (event) => localStorage.setItem("vidyon-notifications", String(event.target.checked)));
+$("languageSetting").addEventListener("change", (event) => {
+  localStorage.setItem("vidyon-language", event.target.value);
+  showToast(event.target.value === "tr" ? "Dil tercihi Türkçe olarak kaydedildi." : "English preference saved. Translation will be added in a future update.");
+});
+$("clearHistorySetting").addEventListener("click", () => {
+  history.clear();
+  localStorage.removeItem("vidyon-history");
+  renderVideos();
+  showToast("İzleme geçmişi bu tarayıcıdan temizlendi.");
+});
+$("settingsModal").addEventListener("click", (event) => {
+  if (event.target === $("settingsModal")) $("settingsModal").close();
+});
