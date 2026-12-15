@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 140" role="img" aria-labelledby="title desc">
+  <title id="title">VİDYON</title>
+  <desc id="desc">VİDYON video platform logo with a blue play symbol.</desc>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#55c7ff"/>
+      <stop offset="1" stop-color="#2463eb"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="124" height="124" rx="34" fill="#0b1730" stroke="#29466f" stroke-width="3"/>
+  <path d="M54 38 Q54 31 62 36 L103 65 Q111 70 103 76 L62 105 Q54 110 54 102 Z" fill="url(#g)"/>
+  <text x="156" y="94" fill="#f4f8ff" font-family="Arial, Helvetica, sans-serif" font-size="70" font-weight="800" letter-spacing="2">VİDYON</text>
+</svg>
