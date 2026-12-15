@@ -205,3 +205,18 @@ $("accountModal").addEventListener("click", (event) => {
 const savedName = localStorage.getItem("vidyon-name");
 if (savedName) $("accountButton").textContent = savedName.slice(0, 1).toLocaleUpperCase("tr");
 renderVideos();
+
+
+// Monochrome theme switch (dark by default, preference saved locally).
+const themeToggle = $("themeToggle");
+const savedTheme = localStorage.getItem("vidyon-theme") || "dark";
+document.documentElement.dataset.theme = savedTheme;
+themeToggle.textContent = savedTheme === "light" ? "☾" : "☼";
+themeToggle.setAttribute("aria-label", savedTheme === "light" ? "Koyu temaya geç" : "Açık temaya geç");
+themeToggle.addEventListener("click", () => {
+  const nextTheme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = nextTheme;
+  localStorage.setItem("vidyon-theme", nextTheme);
+  themeToggle.textContent = nextTheme === "light" ? "☾" : "☼";
+  themeToggle.setAttribute("aria-label", nextTheme === "light" ? "Koyu temaya geç" : "Açık temaya geç");
+});
