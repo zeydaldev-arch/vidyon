@@ -129,3 +129,53 @@ button { cursor: pointer; }
   --cyan: #d8d8d8;
 }
 html { filter: grayscale(1); }
+
+
+/* VİDYON monochrome identity: black, white and neutral grays only. */
+:root {
+  color-scheme: dark;
+  --bg: #090909;
+  --panel: #111111;
+  --panel-2: #1b1b1b;
+  --line: rgba(255,255,255,.16);
+  --text: #f5f5f5;
+  --muted: #a5a5a5;
+  --blue: #ffffff;
+  --cyan: #d8d8d8;
+}
+body { background: var(--bg); color: var(--text); }
+.topbar { background: rgba(8,8,8,.94); }
+.search { border-color: #444; background: #151515; }
+.search:focus-within { border-color: #ddd; box-shadow: 0 0 0 3px rgba(255,255,255,.08); }
+.search button { color: #fff; background: #292929; }
+.upload-button, .primary-button { color: #080808; background: #f2f2f2; box-shadow: none; }
+.upload-button:hover, .primary-button:hover { background: #d8d8d8; }
+.avatar, .creator-avatar { border-color: #777; color: #fff; background: #292929; }
+.nav-item { color: #c5c5c5; }
+.nav-item:hover, .nav-item.active { color: #fff; background: #222; }
+.nav-item.active { box-shadow: inset 3px 0 #fff; }
+.side-heading, .eyebrow { color: #d0d0d0; }
+.sidebar-note { background: #151515; }
+.welcome-row { border-color: #383838; background: linear-gradient(110deg, #202020, #101010); }
+.welcome-mark { color: rgba(255,255,255,.12); }
+.category-chip { color: #ccc; background: #151515; }
+.category-chip:hover, .category-chip.selected { color: #080808; border-color: #eee; background: #eee; }
+.thumbnail { border-color: #444; background: linear-gradient(135deg, #353535, #151515 55%, #292929); }
+.thumbnail::before { background: rgba(255,255,255,.08); }
+.thumbnail::after { background: rgba(255,255,255,.05); }
+.thumb-symbol { color: rgba(255,255,255,.9); }
+.card-avatar { color: #fff; background: #303030; }
+.modal { border-color: #555; background: #111; }
+.modal::backdrop { background: rgba(0,0,0,.82); }
+.modal-close { color: #ccc; }
+.player-placeholder { color: #aaa; }
+.player-placeholder span { border-color: #777; color: #fff; background: #292929; }
+.like-button, .secondary-button { border-color: #555; color: #eee; background: #222; }
+.like-button.liked { border-color: #eee; color: #fff; }
+.comment-form input, .upload-form input, .upload-form select { border-color: #444; color: #fff; background: #171717; }
+.comment-form input:focus, .upload-form input:focus, .upload-form select:focus { border-color: #ddd; }
+.comment-form button { color: #080808; background: #eee; }
+.file-picker { border-color: #777; }
+.text-button { color: #ddd; }
+.toast { border-color: #555; color: #fff; background: #222; }
+/* Uploaded videos and real thumbnails retain their original colors. */
